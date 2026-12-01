@@ -113,7 +113,7 @@ export const ExamAnalyticsPage: React.FC = () => {
             <span className="text-xs font-black px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#142B4A] dark:text-[#38BDF8] mr-2">
               {data.examCode}
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white inline">
+            <h1 className="typo-page-title text-slate-900 dark:text-white inline">
               {data.examTitle}
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

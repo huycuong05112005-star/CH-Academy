@@ -251,7 +251,7 @@ export const ClassAnalyticsPage: React.FC = () => {
               <span className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#142B4A] dark:text-[#38BDF8]">
                 <BarChart2 className="w-5 h-5" />
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="typo-page-title text-slate-900 dark:text-white tracking-tight">
                 Phân Tích Kết Quả & Chất Lượng Theo Lớp Học
               </h1>
             </div>

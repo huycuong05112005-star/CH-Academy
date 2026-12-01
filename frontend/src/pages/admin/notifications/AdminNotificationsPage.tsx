@@ -166,7 +166,7 @@ export const AdminNotificationsPage: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-[#A6B4C8] uppercase tracking-wider mb-1">
             <span>Truyền thông & Giám sát đào tạo</span>
           </div>
-          <h1 className="text-2xl font-black text-[#142B4A] dark:text-[#E8EEF7] tracking-tight">
+          <h1 className="typo-page-title text-[#142B4A] dark:text-[#E8EEF7] tracking-tight">
             Thông báo & Hoạt động Giảng viên
           </h1>
           <p className="text-xs text-slate-500 dark:text-[#A6B4C8] mt-1">

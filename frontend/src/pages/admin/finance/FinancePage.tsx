@@ -338,7 +338,7 @@ export function FinancePage() {
             <span>/</span>
             <span className="text-[#142B4A] dark:text-[#38BDF8]">Học phí & Công nợ</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
+          <h1 className="typo-page-title text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
             <CreditCard className="w-7 h-7 text-[#142B4A] dark:text-[#38BDF8] shrink-0" />
             Học phí & Quản lý Tài chính
           </h1>

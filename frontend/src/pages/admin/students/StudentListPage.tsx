@@ -550,7 +550,7 @@ export const StudentListPage: React.FC = () => {
             <span>/</span>
             <span className="text-[#142B4A] dark:text-[#38BDF8]">Danh sách</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
+          <h1 className="typo-page-title text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
             <Users className="w-7 h-7 text-[#142B4A] dark:text-[#38BDF8] shrink-0" />
             Quản lý Học viên & Người giám hộ
           </h1>
@@ -748,16 +748,16 @@ export const StudentListPage: React.FC = () => {
       ) : (
         <div className="bg-white dark:bg-[#151F31] rounded-2xl border border-slate-200/80 dark:border-[#2A3A50] shadow-xs overflow-hidden">
           <div className="overflow-x-auto rounded-2xl">
-            <table className="w-full text-left border-collapse text-table min-w-[1100px]">
+            <table className="w-full text-left border-collapse typo-table">
               <thead>
-                <tr className="bg-slate-50/80 dark:bg-[#1C293D] border-b border-slate-200 dark:border-[#2A3A50] text-xs font-semibold text-slate-500 dark:text-[#A6B4C8] uppercase tracking-wider">
-                  <th className="py-3.5 px-4 min-w-[220px]">Học viên</th>
-                  <th className="py-3.5 px-4 min-w-[230px]">Khóa học & Học phí</th>
-                  <th className="py-3.5 px-4 w-[150px] whitespace-nowrap">Tài khoản Web</th>
-                  <th className="py-3.5 px-4 w-[160px] whitespace-nowrap">Liên hệ</th>
-                  <th className="py-3.5 px-4 w-[170px] whitespace-nowrap">Người giám hộ</th>
-                  <th className="py-3.5 px-4 w-[120px] text-center whitespace-nowrap">Trạng thái</th>
-                  <th className="py-3.5 px-4 w-[130px] text-right whitespace-nowrap">Thao tác</th>
+                <tr className="bg-slate-50/80 dark:bg-[#1C293D] border-b border-slate-200 dark:border-[#2A3A50] text-[11.5px] font-semibold text-slate-500 dark:text-[#A6B4C8] uppercase tracking-wider">
+                  <th className="py-3.5 px-4 min-w-[210px]">Học viên</th>
+                  <th className="py-3.5 px-4 min-w-[210px]">Khóa học & Học phí</th>
+                  <th className="py-3.5 px-4 min-w-[165px] whitespace-nowrap">Tài khoản Web</th>
+                  <th className="py-3.5 px-4 min-w-[155px] whitespace-nowrap">Liên hệ</th>
+                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap">Người giám hộ</th>
+                  <th className="py-3.5 px-4 w-[115px] text-center whitespace-nowrap">Trạng thái</th>
+                  <th className="py-3.5 px-4 w-[135px] text-right whitespace-nowrap sticky right-0 bg-slate-50/95 dark:bg-[#1C293D] border-l border-slate-200/70 dark:border-[#2A3A50]">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-[#2A3A50]/60">
@@ -931,12 +931,12 @@ export const StudentListPage: React.FC = () => {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         {renderStatusBadge(student.status)}
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right sticky right-0 bg-white dark:bg-[#151F31] border-l border-slate-100 dark:border-[#2A3A50]/60 whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
                             onClick={() => setDetailStudent(student)}

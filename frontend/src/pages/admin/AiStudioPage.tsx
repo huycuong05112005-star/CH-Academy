@@ -406,7 +406,7 @@ export const AiStudioPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5" />
               <span>CH Academy Gen AI Studio</span>
             </div>
-            <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
+            <h1 className="typo-page-title text-white flex items-center gap-3">
               <span>Hệ sinh thái AI Agent & Quản trị Tri thức</span>
             </h1>
             <p className="text-sm text-indigo-200/80 mt-2 max-w-2xl leading-relaxed">

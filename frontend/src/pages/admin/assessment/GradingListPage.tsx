@@ -113,7 +113,7 @@ export const GradingListPage: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#151F31] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+          <h1 className="typo-page-title text-slate-900 dark:text-white flex items-center gap-2.5">
             <CheckSquare className="w-7 h-7 text-[#142B4A] dark:text-[#38BDF8]" />
             Chấm Thi & Đánh Giá Tự Luận
           </h1>

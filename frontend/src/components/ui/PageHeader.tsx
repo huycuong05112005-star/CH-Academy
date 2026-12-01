@@ -17,12 +17,12 @@ export function PageHeader({ title, subtitle, icon, actions }: PageHeaderProps) 
               {icon}
             </span>
           )}
-          <h1 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.02em] leading-tight text-slate-900 dark:text-white truncate">
+          <h1 className="typo-page-title text-slate-900 dark:text-white truncate">
             {title}
           </h1>
         </div>
         {subtitle && (
-          <p className="text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400 mt-1.5 max-w-3xl">
+          <p className="typo-body text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
             {subtitle}
           </p>
         )}

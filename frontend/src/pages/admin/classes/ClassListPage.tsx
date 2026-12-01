@@ -426,7 +426,7 @@ export const ClassListPage: React.FC = () => {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#142B4A]">Lớp học & Lịch học</h1>
+            <h1 className="typo-page-title text-[#142B4A]">Lớp học & Lịch học</h1>
             <p className="text-sm text-gray-500 mt-1">
               Quản lý các đợt mở lớp, phân công giáo viên giảng dạy, xếp lịch học và quản lý ghi danh
             </p>

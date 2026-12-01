@@ -369,7 +369,7 @@ export const SettingsPage: React.FC = () => {
             <span>/</span>
             <span className="text-[#142B4A] dark:text-[#38BDF8]">Cấu hình & Bảo mật</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
+          <h1 className="typo-page-title text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
             <Settings className="w-7 h-7 text-[#142B4A] dark:text-[#38BDF8]" />
             Cấu hình Hệ thống & Trung tâm
           </h1>

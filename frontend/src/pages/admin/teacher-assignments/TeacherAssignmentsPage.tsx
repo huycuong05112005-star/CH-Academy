@@ -273,7 +273,7 @@ export const TeacherAssignmentsPage: React.FC = () => {
             <span>/</span>
             <span className="text-[#142B4A] dark:text-[#38BDF8]">Đội ngũ giảng viên</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
+          <h1 className="typo-page-title text-[#142B4A] dark:text-[#E8EEF7] flex items-center gap-2.5">
             <UserCheck className="w-7 h-7 text-[#142B4A] dark:text-[#38BDF8]" />
             Quản Lý Giảng Viên & Phân Công Lớp
           </h1>

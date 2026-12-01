@@ -115,7 +115,7 @@ export const SessionQualityPage: React.FC = () => {
               <span className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
                 <Activity className="w-5 h-5" />
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="typo-page-title text-slate-900 dark:text-white tracking-tight">
                 Phân Tích Chất Lượng Từng Buổi Học
               </h1>
             </div>

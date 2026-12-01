@@ -318,7 +318,7 @@ export const AdminExamApprovalPage: React.FC = () => {
           <div className="flex items-center gap-2.5 text-xs font-semibold text-primary uppercase tracking-wider mb-1">
             <ShieldCheck className="w-4 h-4" /> Ban Kiểm Soát Đào Tạo
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="typo-page-title text-slate-900 dark:text-white">
             Trung Tâm Duyệt Đề Thi & Khảo Thí
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">

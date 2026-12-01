@@ -62,7 +62,7 @@ export const AuditLogsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-7 h-7 text-[#142B4A] dark:text-[#EAA86A]" />
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Nhật Ký Hệ Thống (Audit Logs)</h1>
+            <h1 className="typo-page-title text-slate-900 dark:text-white">Nhật Ký Hệ Thống (Audit Logs)</h1>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Ghi nhận toàn bộ thao tác bảo mật, phân công giảng dạy, điểm danh, phát hành thông báo và tài chính.

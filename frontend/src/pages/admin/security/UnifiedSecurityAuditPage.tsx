@@ -297,7 +297,7 @@ export const UnifiedSecurityAuditPage: React.FC = () => {
               <ShieldCheck className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h1 className="typo-page-title text-slate-900 dark:text-white flex items-center gap-2">
                 Bảo mật & Nhật ký Hệ thống
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/30">
                   Zero Trust Enforced
