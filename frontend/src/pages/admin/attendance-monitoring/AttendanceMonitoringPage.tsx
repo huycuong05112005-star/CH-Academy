@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { PageHeader } from '../../../components/ui/PageHeader'
 import { attendanceMonitoringApi, type MonitoringSessionItem } from '../../../api/attendanceMonitoring'
 import { CheckCircle2, AlertTriangle, Calendar, RefreshCw, Clock, Users, MapPin, Eye, Download } from 'lucide-react'
 import type { AttendanceRecord } from '../../../types/attendance'
@@ -88,37 +89,31 @@ export const AttendanceMonitoringPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-7 h-7 text-[#142B4A] dark:text-[#EAA86A]" />
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Giám Sát Điểm Danh Toàn Trung Tâm</h1>
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Theo dõi tiến độ điểm danh từng buổi học của các giáo viên, cảnh báo buổi học chưa được điểm danh.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={fetchSessions}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 shadow-sm transition"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Làm mới
-          </button>
-          <button
-            onClick={handleExportMonitoring}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg border border-emerald-300 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 shadow-xs transition"
-          >
-            <Download className="w-4 h-4" />
-            Xuất báo cáo (CSV)
-          </button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Giám Sát Điểm Danh Toàn Trung Tâm"
+        subtitle="Theo dõi tiến độ điểm danh từng buổi học của các giáo viên, cảnh báo buổi học chưa được điểm danh."
+        icon={<CheckCircle2 className="w-5 h-5" />}
+        actions={
+          <>
+            <button
+              onClick={fetchSessions}
+              disabled={loading}
+              className="inline-flex items-center gap-2 h-9 px-3.5 text-[13px] font-medium rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 shadow-xs transition"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              Làm mới
+            </button>
+            <button
+              onClick={handleExportMonitoring}
+              className="inline-flex items-center gap-2 h-9 px-3.5 text-[13px] font-semibold rounded-xl border border-emerald-300 dark:border-emerald-700/60 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 shadow-xs transition"
+            >
+              <Download className="w-4 h-4" />
+              Xuất báo cáo (CSV)
+            </button>
+          </>
+        }
+      />
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -181,16 +176,16 @@ export const AttendanceMonitoringPage: React.FC = () => {
       {/* Sessions Table */}
       <div className="bg-white dark:bg-[#1E293B] rounded-xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto rounded-xl">
-          <table className="w-full text-left text-sm min-w-[1000px]">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 font-semibold text-xs uppercase tracking-wider">
+          <table className="w-full text-left text-[13px]">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60 text-slate-600 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4 w-[150px] whitespace-nowrap">Ngày học & Giờ</th>
-                <th className="py-3 px-4 min-w-[180px]">Lớp học</th>
-                <th className="py-3 px-4 w-[160px] whitespace-nowrap">Giáo viên</th>
-                <th className="py-3 px-4 min-w-[200px]">Chủ đề buổi học</th>
-                <th className="py-3 px-4 w-[160px] whitespace-nowrap">Trạng thái điểm danh</th>
-                <th className="py-3 px-4 w-[180px] whitespace-nowrap">Thống kê chuyên cần</th>
-                <th className="py-3 px-4 w-[100px] text-right whitespace-nowrap">Chi tiết</th>
+                <th className="py-3 px-4 w-[135px] whitespace-nowrap">Ngày học & Giờ</th>
+                <th className="py-3 px-4 min-w-[175px]">Lớp học</th>
+                <th className="py-3 px-4 w-[155px] whitespace-nowrap">Giáo viên</th>
+                <th className="py-3 px-4 min-w-[220px]">Chủ đề buổi học</th>
+                <th className="py-3 px-4 w-[145px] whitespace-nowrap">Trạng thái</th>
+                <th className="py-3 px-4 w-[140px] whitespace-nowrap">Chuyên cần</th>
+                <th className="py-3 px-4 w-[90px] text-right whitespace-nowrap">Chi tiết</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

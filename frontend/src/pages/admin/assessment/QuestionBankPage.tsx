@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
+import { PageHeader } from '../../../components/ui/PageHeader'
 import { assessmentApi } from '../../../api/assessment'
 import type {
   QuestionItem,
@@ -367,56 +368,47 @@ export const QuestionBankPage: React.FC = () => {
       )}
 
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#151F31] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#142B4A] dark:text-[#38BDF8]">
-              <HelpCircle className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              Ngân Hàng Câu Hỏi
-            </h1>
-          </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Quản lý kho câu hỏi trắc nghiệm, tự luận, đúng sai và nhập liệu hàng loạt từ file Excel
-          </p>
-        </div>
+      <PageHeader
+        title="Ngân Hàng Câu Hỏi"
+        subtitle="Quản lý kho câu hỏi trắc nghiệm, tự luận, đúng sai và nhập liệu hàng loạt từ file Excel"
+        icon={<HelpCircle className="w-5 h-5" />}
+        actions={
+          <>
+            <button
+              onClick={handleDownloadTemplate}
+              className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[13px] hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center gap-1.5"
+              title="Tải mẫu Excel chuẩn để điền câu hỏi"
+            >
+              <FileDown className="w-4 h-4 text-emerald-600" />
+              <span>Mẫu Excel</span>
+            </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            onClick={handleDownloadTemplate}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-1.5"
-            title="Tải mẫu Excel chuẩn để điền câu hỏi"
-          >
-            <FileDown className="w-4 h-4 text-emerald-600" />
-            <span>Mẫu Excel</span>
-          </button>
+            <button
+              onClick={handleOpenImportModal}
+              className="h-9 px-3.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 font-semibold text-[13px] hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition inline-flex items-center gap-1.5 shadow-xs"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span>Nhập từ Excel</span>
+            </button>
 
-          <button
-            onClick={handleOpenImportModal}
-            className="px-4 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300 font-bold text-xs sm:text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition flex items-center gap-2 shadow-sm"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Nhập từ Excel</span>
-          </button>
+            <button
+              onClick={handleExportJson}
+              className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-[13px] hover:bg-slate-50 dark:hover:bg-slate-800 transition inline-flex items-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>Xuất JSON</span>
+            </button>
 
-          <button
-            onClick={handleExportJson}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center gap-1.5"
-          >
-            <Download className="w-4 h-4" />
-            <span>Xuất JSON</span>
-          </button>
-
-          <button
-            onClick={openCreateModal}
-            className="px-4 py-2.5 rounded-xl bg-[#142B4A] dark:bg-[#38BDF8] text-white dark:text-[#0B1220] font-bold text-xs sm:text-sm shadow-md hover:opacity-90 transition flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tạo câu hỏi</span>
-          </button>
-        </div>
-      </div>
+            <button
+              onClick={openCreateModal}
+              className="h-9 px-4 rounded-xl bg-[#142B4A] dark:bg-[#38BDF8] text-white dark:text-[#0B1220] font-semibold text-[13px] shadow-sm hover:opacity-90 transition inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tạo câu hỏi</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Filter Bar */}
       <div className="bg-white dark:bg-[#151F31] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -538,7 +530,7 @@ export const QuestionBankPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="font-semibold text-sm sm:text-base text-slate-900 dark:text-white leading-relaxed mb-3">
+              <div className="font-medium text-[14px] sm:text-[14.5px] text-slate-900 dark:text-white leading-relaxed mb-3">
                 {q.content}
               </div>
 
