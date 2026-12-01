@@ -87,6 +87,7 @@ export interface StudentFilterParams {
   status?: string
   targetType?: string
   classId?: number
+  courseId?: number
   page?: number
   size?: number
   sortBy?: string

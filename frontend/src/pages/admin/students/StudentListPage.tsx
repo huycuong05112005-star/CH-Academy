@@ -57,6 +57,7 @@ export const StudentListPage: React.FC = () => {
   const [selectedTargetType, setSelectedTargetType] = useState<string>(() => (searchParams.get('targetType') || '').toUpperCase())
   const [selectedStatus, setSelectedStatus] = useState<string>(() => (searchParams.get('status') || '').toUpperCase())
   const [selectedFilterClassId, setSelectedFilterClassId] = useState<string>(() => searchParams.get('classId') || '')
+  const [selectedFilterCourseId, setSelectedFilterCourseId] = useState<string>(() => searchParams.get('courseId') || '')
   const [page, setPage] = useState<number>(0)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [totalElements, setTotalElements] = useState<number>(0)
@@ -68,6 +69,7 @@ export const StudentListPage: React.FC = () => {
     const kwParam = searchParams.get('keyword') || ''
     const ttParam = searchParams.get('targetType')?.toUpperCase() || ''
     const classIdParam = searchParams.get('classId') || ''
+    const courseIdParam = searchParams.get('courseId') || ''
 
     if (statusParam !== selectedStatus) {
       setSelectedStatus(statusParam)
@@ -80,6 +82,9 @@ export const StudentListPage: React.FC = () => {
     }
     if (classIdParam !== selectedFilterClassId) {
       setSelectedFilterClassId(classIdParam)
+    }
+    if (courseIdParam !== selectedFilterCourseId) {
+      setSelectedFilterCourseId(courseIdParam)
     }
   }, [searchParams])
 
@@ -226,6 +231,7 @@ export const StudentListPage: React.FC = () => {
         targetType: selectedTargetType || undefined,
         status: selectedStatus || undefined,
         classId: selectedFilterClassId ? Number(selectedFilterClassId) : undefined,
+        courseId: selectedFilterCourseId ? Number(selectedFilterCourseId) : undefined,
         page,
         size: pageSize,
         sortBy: 'createdAt',
@@ -244,7 +250,7 @@ export const StudentListPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [keyword, selectedTargetType, selectedStatus, selectedFilterClassId, page])
+  }, [keyword, selectedTargetType, selectedStatus, selectedFilterClassId, selectedFilterCourseId, page])
 
   useEffect(() => {
     loadStudents()
@@ -255,6 +261,7 @@ export const StudentListPage: React.FC = () => {
     setSelectedTargetType('')
     setSelectedStatus('')
     setSelectedFilterClassId('')
+    setSelectedFilterCourseId('')
     setPage(0)
     setSearchParams({})
   }
@@ -545,7 +552,7 @@ export const StudentListPage: React.FC = () => {
     }
   }
 
-  const isFiltering = keyword.trim() !== '' || selectedTargetType !== '' || selectedStatus !== '' || selectedFilterClassId !== ''
+  const isFiltering = keyword.trim() !== '' || selectedTargetType !== '' || selectedStatus !== '' || selectedFilterClassId !== '' || selectedFilterCourseId !== ''
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -656,6 +663,31 @@ export const StudentListPage: React.FC = () => {
           />
         </div>
 
+        {/* Course Filter */}
+        <select
+          aria-label="Lọc theo khóa học"
+          value={selectedFilterCourseId}
+          onChange={(e) => {
+            const nextCourseId = e.target.value
+            setSelectedFilterCourseId(nextCourseId)
+            if (nextCourseId && selectedFilterClassId) {
+              const cls = classList.find((c) => String(c.id) === selectedFilterClassId)
+              if (cls && String(cls.courseId) !== nextCourseId) {
+                setSelectedFilterClassId('')
+              }
+            }
+            setPage(0)
+          }}
+          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A3A50] bg-white dark:bg-[#1C293D] text-sm text-[#142B4A] dark:text-[#E8EEF7] focus:outline-none focus:ring-2 focus:ring-[#142B4A] dark:focus:ring-[#38BDF8] max-w-[230px]"
+        >
+          <option value="">Tất cả khóa học</option>
+          {courses.map((c) => (
+            <option key={c.id} value={String(c.id)}>
+              {c.name} ({c.code})
+            </option>
+          ))}
+        </select>
+
         {/* Class Filter */}
         <select
           aria-label="Lọc theo lớp học"
@@ -667,11 +699,13 @@ export const StudentListPage: React.FC = () => {
           className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A3A50] bg-white dark:bg-[#1C293D] text-sm text-[#142B4A] dark:text-[#E8EEF7] focus:outline-none focus:ring-2 focus:ring-[#142B4A] dark:focus:ring-[#38BDF8] max-w-[240px]"
         >
           <option value="">Tất cả lớp học</option>
-          {classList.map((cls) => (
-            <option key={cls.id} value={String(cls.id)}>
-              {cls.name} ({cls.code})
-            </option>
-          ))}
+          {classList
+            .filter((cls) => !selectedFilterCourseId || String(cls.courseId) === selectedFilterCourseId)
+            .map((cls) => (
+              <option key={cls.id} value={String(cls.id)}>
+                {cls.name} ({cls.code})
+              </option>
+            ))}
         </select>
 
         {/* Target Type Filter */}
@@ -730,6 +764,12 @@ export const StudentListPage: React.FC = () => {
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 font-medium">
               Trạng thái: <strong>{selectedStatus === 'ACTIVE' ? 'Đang học' : selectedStatus}</strong>
               <button onClick={() => { setSelectedStatus(''); setPage(0); }} className="hover:text-sky-950 dark:hover:text-white cursor-pointer"><X size={12} /></button>
+            </span>
+          )}
+          {selectedFilterCourseId && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 font-medium">
+              Khóa học: <strong>{courses.find((c) => String(c.id) === selectedFilterCourseId)?.name || `#${selectedFilterCourseId}`}</strong>
+              <button onClick={() => { setSelectedFilterCourseId(''); setPage(0); }} className="hover:text-sky-950 dark:hover:text-white cursor-pointer"><X size={12} /></button>
             </span>
           )}
           {selectedFilterClassId && (

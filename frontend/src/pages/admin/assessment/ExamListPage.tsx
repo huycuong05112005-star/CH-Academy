@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { assessmentApi } from '../../../api/assessment'
 import { classesApi } from '../../../api/classes'
+import { coursesApi } from '../../../api/courses'
 import type { ExamItem, QuestionItem, ExamStatus } from '../../../types/assessment'
 import type { ClassItem } from '../../../types/class'
+import type { Course } from '../../../types/course'
 import {
   FileText,
   Plus,
@@ -24,14 +26,17 @@ export const ExamListPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [selectedCourseFilter, setSelectedCourseFilter] = useState('')
+  const [selectedClassFilter, setSelectedClassFilter] = useState('')
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingExam, setEditingExam] = useState<ExamItem | null>(null)
 
-  // Available Questions & Classes
+  // Available Questions, Classes & Courses
   const [availableQuestions, setAvailableQuestions] = useState<QuestionItem[]>([])
   const [availableClasses, setAvailableClasses] = useState<ClassItem[]>([])
+  const [availableCourses, setAvailableCourses] = useState<Course[]>([])
 
   // Form Fields
   const [formTitle, setFormTitle] = useState('')
@@ -77,9 +82,10 @@ export const ExamListPage: React.FC = () => {
   useEffect(() => {
     const loadDependencies = async () => {
       try {
-        const [qRes, cRes] = await Promise.all([
+        const [qRes, cRes, courseRes] = await Promise.all([
           assessmentApi.searchQuestions({ size: 100 }),
-          classesApi.searchClasses({ size: 100 })
+          classesApi.searchClasses({ size: 100 }),
+          coursesApi.searchCourses({ size: 100 })
         ])
         if (qRes.success && qRes.data) {
           setAvailableQuestions(qRes.data.content || [])
@@ -87,12 +93,36 @@ export const ExamListPage: React.FC = () => {
         if (cRes.success && cRes.data) {
           setAvailableClasses(cRes.data.content || [])
         }
+        if (courseRes.success && courseRes.data) {
+          setAvailableCourses(courseRes.data.content || [])
+        }
       } catch (err) {
         console.error('Error loading questions/classes for exam editor:', err)
       }
     }
     loadDependencies()
   }, [])
+
+  const filteredExams = useMemo(() => {
+    return exams.filter((exam) => {
+      if (selectedCourseFilter) {
+        const courseIdNum = Number(selectedCourseFilter)
+        const matchCourseDirect = exam.courseId === courseIdNum
+        const matchCourseViaClass = (exam.assignedClassIds || []).some((cid) => {
+          const cls = availableClasses.find((c) => c.id === cid)
+          return cls?.courseId === courseIdNum
+        })
+        if (!matchCourseDirect && !matchCourseViaClass) return false
+      }
+      if (selectedClassFilter) {
+        const classIdNum = Number(selectedClassFilter)
+        const matchDirect = exam.classId === classIdNum
+        const matchAssigned = (exam.assignedClassIds || []).includes(classIdNum)
+        if (!matchDirect && !matchAssigned) return false
+      }
+      return true
+    })
+  }, [exams, selectedCourseFilter, selectedClassFilter, availableClasses])
 
   const openCreateModal = () => {
     setEditingExam(null)
@@ -280,8 +310,8 @@ export const ExamListPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-[#151F31] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
+      <div className="bg-white dark:bg-[#151F31] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[220px]">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
@@ -291,6 +321,45 @@ export const ExamListPage: React.FC = () => {
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-[#142B4A] dark:focus:border-[#38BDF8]"
           />
         </div>
+
+        <select
+          aria-label="Lọc đề thi theo khóa học"
+          value={selectedCourseFilter}
+          onChange={(e) => {
+            const nextCourseId = e.target.value
+            setSelectedCourseFilter(nextCourseId)
+            if (nextCourseId && selectedClassFilter) {
+              const cls = availableClasses.find((c) => String(c.id) === selectedClassFilter)
+              if (cls && String(cls.courseId) !== nextCourseId) {
+                setSelectedClassFilter('')
+              }
+            }
+          }}
+          className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none max-w-[230px]"
+        >
+          <option value="">Tất cả khóa học</option>
+          {availableCourses.map((c) => (
+            <option key={c.id} value={String(c.id)}>
+              {c.name} ({c.code})
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Lọc đề thi theo lớp học"
+          value={selectedClassFilter}
+          onChange={(e) => setSelectedClassFilter(e.target.value)}
+          className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none max-w-[240px]"
+        >
+          <option value="">Tất cả lớp học</option>
+          {availableClasses
+            .filter((cls) => !selectedCourseFilter || String(cls.courseId) === selectedCourseFilter)
+            .map((cls) => (
+              <option key={cls.id} value={String(cls.id)}>
+                {cls.name} ({cls.code})
+              </option>
+            ))}
+        </select>
 
         <select
           value={statusFilter}
@@ -311,15 +380,19 @@ export const ExamListPage: React.FC = () => {
           <div className="w-10 h-10 border-4 border-[#142B4A] dark:border-[#38BDF8] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-slate-500">Đang tải danh sách đề thi...</p>
         </div>
-      ) : exams.length === 0 ? (
+      ) : filteredExams.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#151F31] rounded-3xl border border-slate-200 dark:border-slate-800">
           <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-base font-bold text-slate-700 dark:text-slate-200">Chưa có đề thi nào</p>
-          <p className="text-xs text-slate-400 mt-1">Bấm nút "Tạo đề thi mới" để bắt đầu soạn đề.</p>
+          <p className="text-base font-bold text-slate-700 dark:text-slate-200">
+            {exams.length === 0 ? 'Chưa có đề thi nào' : 'Không tìm thấy đề thi phù hợp bộ lọc'}
+          </p>
+          <p className="text-xs text-slate-400 mt-1">
+            {exams.length === 0 ? 'Bấm nút "Tạo đề thi mới" để bắt đầu soạn đề.' : 'Hãy thử chọn lớp hoặc khóa học khác.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
-          {exams.map((exam) => (
+          {filteredExams.map((exam) => (
             <div
               key={exam.id}
               className="bg-white dark:bg-[#151F31] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between"

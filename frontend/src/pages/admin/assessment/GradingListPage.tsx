@@ -1,6 +1,10 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { assessmentApi } from '../../../api/assessment'
+import { classesApi } from '../../../api/classes'
+import { coursesApi } from '../../../api/courses'
 import type { ExamItem, AttemptResultData } from '../../../types/assessment'
+import type { ClassItem } from '../../../types/class'
+import type { Course } from '../../../types/course'
 import {
   CheckSquare,
   CheckCircle2,
@@ -12,8 +16,12 @@ import { apiClient } from '../../../api/client'
 export const GradingListPage: React.FC = () => {
   const [attempts, setAttempts] = useState<any[]>([])
   const [exams, setExams] = useState<ExamItem[]>([])
+  const [classes, setClasses] = useState<ClassItem[]>([])
+  const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
 
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('')
+  const [selectedClassId, setSelectedClassId] = useState<string>('')
   const [selectedExamId, setSelectedExamId] = useState<string>('')
   const [statusFilter, setStatusFilter] = useState<string>('')
 
@@ -47,18 +55,64 @@ export const GradingListPage: React.FC = () => {
   }, [fetchAttempts])
 
   useEffect(() => {
-    const loadExams = async () => {
+    const loadExamsAndFilters = async () => {
       try {
-        const res = await assessmentApi.searchExams({ size: 100 })
-        if (res.success && res.data) {
-          setExams(res.data.content || [])
+        const [exRes, clsRes, crsRes] = await Promise.all([
+          assessmentApi.searchExams({ size: 100 }),
+          classesApi.searchClasses({ size: 100 }),
+          coursesApi.searchCourses({ size: 100 })
+        ])
+        if (exRes.success && exRes.data) {
+          setExams(exRes.data.content || [])
+        }
+        if (clsRes.success && clsRes.data) {
+          setClasses(clsRes.data.content || [])
+        }
+        if (crsRes.success && crsRes.data) {
+          setCourses(crsRes.data.content || [])
         }
       } catch (err) {
         console.error('Error loading exams for grading:', err)
       }
     }
-    loadExams()
+    loadExamsAndFilters()
   }, [])
+
+  const filteredExamsForSelect = useMemo(() => {
+    return exams.filter((ex) => {
+      if (selectedCourseId) {
+        const cId = Number(selectedCourseId)
+        const matchCourseDirect = ex.courseId === cId
+        const matchCourseViaClass = (ex.assignedClassIds || []).some((cid) => classes.find((c) => c.id === cid)?.courseId === cId)
+        if (!matchCourseDirect && !matchCourseViaClass) return false
+      }
+      if (selectedClassId) {
+        const clsId = Number(selectedClassId)
+        if (ex.classId !== clsId && !(ex.assignedClassIds || []).includes(clsId)) return false
+      }
+      return true
+    })
+  }, [exams, classes, selectedCourseId, selectedClassId])
+
+  const filteredAttempts = useMemo(() => {
+    return attempts.filter((at) => {
+      if (!selectedCourseId && !selectedClassId) return true
+      const exId = at.examId ?? at.exam?.id
+      const ex = exams.find((e) => e.id === exId)
+      if (!ex) return false
+      if (selectedCourseId) {
+        const cId = Number(selectedCourseId)
+        const matchCourseDirect = ex.courseId === cId
+        const matchCourseViaClass = (ex.assignedClassIds || []).some((cid) => classes.find((c) => c.id === cid)?.courseId === cId)
+        if (!matchCourseDirect && !matchCourseViaClass) return false
+      }
+      if (selectedClassId) {
+        const clsId = Number(selectedClassId)
+        if (ex.classId !== clsId && !(ex.assignedClassIds || []).includes(clsId)) return false
+      }
+      return true
+    })
+  }, [attempts, exams, classes, selectedCourseId, selectedClassId])
 
   // Mở modal chấm bài
   const openGradingModal = async (attemptId: number) => {
@@ -124,14 +178,53 @@ export const GradingListPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="bg-white dark:bg-[#151F31] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3">
+      <div className="bg-white dark:bg-[#151F31] p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap gap-3">
+        <select
+          aria-label="Lọc bài thi theo khóa học"
+          value={selectedCourseId}
+          onChange={(e) => {
+            const nextCourseId = e.target.value
+            setSelectedCourseId(nextCourseId)
+            if (nextCourseId && selectedClassId) {
+              const cls = classes.find((c) => String(c.id) === selectedClassId)
+              if (cls && String(cls.courseId) !== nextCourseId) {
+                setSelectedClassId('')
+              }
+            }
+            setSelectedExamId('')
+          }}
+          className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none max-w-[230px]"
+        >
+          <option value="">Tất cả khóa học</option>
+          {courses.map((c) => (
+            <option key={c.id} value={String(c.id)}>{c.name} ({c.code})</option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Lọc bài thi theo lớp học"
+          value={selectedClassId}
+          onChange={(e) => {
+            setSelectedClassId(e.target.value)
+            setSelectedExamId('')
+          }}
+          className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none max-w-[240px]"
+        >
+          <option value="">Tất cả lớp học</option>
+          {classes
+            .filter((cls) => !selectedCourseId || String(cls.courseId) === selectedCourseId)
+            .map((cls) => (
+              <option key={cls.id} value={String(cls.id)}>{cls.name} ({cls.code})</option>
+            ))}
+        </select>
+
         <select
           value={selectedExamId}
           onChange={(e) => setSelectedExamId(e.target.value)}
-          className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none flex-1"
+          className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-slate-700 dark:text-slate-300 outline-none flex-1 min-w-[200px]"
         >
           <option value="">Tất cả đề kiểm tra</option>
-          {exams.map((ex) => (
+          {filteredExamsForSelect.map((ex) => (
             <option key={ex.id} value={ex.id}>{ex.title} ({ex.code})</option>
           ))}
         </select>
@@ -154,7 +247,7 @@ export const GradingListPage: React.FC = () => {
           <div className="w-10 h-10 border-4 border-[#142B4A] dark:border-[#38BDF8] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-slate-500">Đang tải danh sách bài làm...</p>
         </div>
-      ) : attempts.length === 0 ? (
+      ) : filteredAttempts.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#151F31] rounded-3xl border border-slate-200 dark:border-slate-800">
           <CheckSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-base font-bold text-slate-700 dark:text-slate-200">Không có bài làm nào cần xử lý</p>
@@ -175,7 +268,7 @@ export const GradingListPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {attempts.map((at) => (
+                {filteredAttempts.map((at) => (
                   <tr key={at.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition">
                     <td className="py-4 px-6">
                       <div className="font-bold text-slate-900 dark:text-white">
