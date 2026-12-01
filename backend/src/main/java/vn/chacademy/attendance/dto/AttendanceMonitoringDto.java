@@ -1,5 +1,6 @@
 package vn.chacademy.attendance.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,6 +26,7 @@ public class AttendanceMonitoringDto {
     private String room;
     private String topic;
     private String sessionStatus;
+    @JsonProperty("isMarked")
     private boolean isMarked;
     private int totalEnrolled;
     private int presentCount;

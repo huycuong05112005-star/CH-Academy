@@ -1,35 +1,47 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo, useCallback } from 'react'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { attendanceMonitoringApi, type MonitoringSessionItem } from '../../../api/attendanceMonitoring'
+import { classesApi } from '../../../api/classes'
+import { coursesApi } from '../../../api/courses'
 import { CheckCircle2, AlertTriangle, Calendar, RefreshCw, Clock, Users, MapPin, Eye, Download } from 'lucide-react'
 import type { AttendanceRecord } from '../../../types/attendance'
+import type { ClassItem } from '../../../types/class'
+import type { Course } from '../../../types/course'
 import { exportToCsv } from '../../../utils/exportCsv'
 
 export const AttendanceMonitoringPage: React.FC = () => {
   const [sessions, setSessions] = useState<MonitoringSessionItem[]>([])
+  const [classes, setClasses] = useState<ClassItem[]>([])
+  const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
-  const [filterMarked, setFilterMarked] = useState('ALL') // ALL, UNMARKED, MARKED
+  const [filterMarked, setFilterMarked] = useState<'ALL' | 'UNMARKED' | 'MARKED'>('ALL')
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('')
+  const [selectedClassId, setSelectedClassId] = useState<string>('')
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
   const [sessionDetail, setSessionDetail] = useState<AttendanceRecord[]>([])
   const [detailLoading, setDetailLoading] = useState(false)
 
-  const fetchSessions = async () => {
+  const fetchSessions = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await attendanceMonitoringApi.getMonitoringSessions({
-        markedFilter: filterMarked,
-      })
+      const [data, clsRes, crsRes] = await Promise.all([
+        attendanceMonitoringApi.getMonitoringSessions({ markedFilter: 'ALL' }),
+        classesApi.searchClasses({ size: 100 }).catch(() => null),
+        coursesApi.searchCourses({ size: 100 }).catch(() => null),
+      ])
       setSessions(data)
+      if (clsRes?.success && clsRes.data) setClasses(clsRes.data.content || [])
+      if (crsRes?.success && crsRes.data) setCourses(crsRes.data.content || [])
     } catch (err) {
       console.error('Failed to load attendance monitoring', err)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchSessions()
-  }, [filterMarked])
+  }, [fetchSessions])
 
   const viewDetail = async (sessionId: number) => {
     setSelectedSessionId(sessionId)
@@ -44,8 +56,36 @@ export const AttendanceMonitoringPage: React.FC = () => {
     }
   }
 
-  const unmarkedCount = sessions.filter((s) => !s.isMarked).length
-  const markedCount = sessions.filter((s) => s.isMarked).length
+  const isSessionMarked = (s: MonitoringSessionItem): boolean =>
+    Boolean(s.isMarked ?? (s as MonitoringSessionItem & { marked?: boolean }).marked)
+
+  const scopedSessions = useMemo(() => {
+    return sessions.filter((s) => {
+      if (selectedCourseId) {
+        const cls = classes.find((c) => c.id === s.classId)
+        if (!cls || String(cls.courseId) !== selectedCourseId) return false
+      }
+      if (selectedClassId && String(s.classId) !== selectedClassId) {
+        return false
+      }
+      return true
+    })
+  }, [sessions, classes, selectedCourseId, selectedClassId])
+
+  const unmarkedCount = useMemo(
+    () => scopedSessions.filter((s) => !isSessionMarked(s)).length,
+    [scopedSessions]
+  )
+  const markedCount = useMemo(
+    () => scopedSessions.filter((s) => isSessionMarked(s)).length,
+    [scopedSessions]
+  )
+
+  const displayedSessions = useMemo(() => {
+    if (filterMarked === 'UNMARKED') return scopedSessions.filter((s) => !isSessionMarked(s))
+    if (filterMarked === 'MARKED') return scopedSessions.filter((s) => isSessionMarked(s))
+    return scopedSessions
+  }, [scopedSessions, filterMarked])
 
   const handleExportMonitoring = () => {
     const headers = [
@@ -65,7 +105,8 @@ export const AttendanceMonitoringPage: React.FC = () => {
       'Tỷ lệ chuyên cần'
     ]
 
-    const rows = sessions.map(s => {
+    const rows = displayedSessions.map(s => {
+      const marked = isSessionMarked(s)
       const rate = s.totalEnrolled > 0 ? Math.round(((s.presentCount + s.lateCount) / s.totalEnrolled) * 100) : 0
       return [
         s.className,
@@ -75,7 +116,7 @@ export const AttendanceMonitoringPage: React.FC = () => {
         s.room || 'Chưa xếp phòng',
         s.topic || '',
         s.teacherName || 'Chưa phân công',
-        s.isMarked ? 'Đã điểm danh' : 'Chưa điểm danh',
+        marked ? 'Đã điểm danh' : 'Chưa điểm danh',
         s.totalEnrolled,
         s.presentCount,
         s.lateCount,
@@ -119,7 +160,7 @@ export const AttendanceMonitoringPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 bg-white dark:bg-[#1E293B] rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm led-card">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Tổng số buổi học</div>
-          <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{sessions.length}</div>
+          <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">{scopedSessions.length}</div>
         </div>
 
         <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/20 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm led-card">
@@ -139,38 +180,77 @@ export const AttendanceMonitoringPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
-        <button
-          onClick={() => setFilterMarked('ALL')}
-          className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
-            filterMarked === 'ALL'
-              ? 'border-[#142B4A] dark:border-[#EAA86A] text-[#142B4A] dark:text-[#EAA86A]'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Tất cả buổi học ({sessions.length})
-        </button>
-        <button
-          onClick={() => setFilterMarked('UNMARKED')}
-          className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
-            filterMarked === 'UNMARKED'
-              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Chưa điểm danh ({unmarkedCount})
-        </button>
-        <button
-          onClick={() => setFilterMarked('MARKED')}
-          className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
-            filterMarked === 'MARKED'
-              ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Đã điểm danh ({markedCount})
-        </button>
+      {/* Filter Tabs & Course/Class Filters */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-2 lg:pb-0">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setFilterMarked('ALL')}
+            className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
+              filterMarked === 'ALL'
+                ? 'border-[#142B4A] dark:border-[#EAA86A] text-[#142B4A] dark:text-[#EAA86A]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            Tất cả buổi học ({scopedSessions.length})
+          </button>
+          <button
+            onClick={() => setFilterMarked('UNMARKED')}
+            className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
+              filterMarked === 'UNMARKED'
+                ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            Chưa điểm danh ({unmarkedCount})
+          </button>
+          <button
+            onClick={() => setFilterMarked('MARKED')}
+            className={`pb-3 px-3 text-sm font-semibold border-b-2 transition ${
+              filterMarked === 'MARKED'
+                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            Đã điểm danh ({markedCount})
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 lg:pb-2">
+          <select
+            aria-label="Lọc điểm danh theo khóa học"
+            value={selectedCourseId}
+            onChange={(e) => {
+              const nextCourseId = e.target.value
+              setSelectedCourseId(nextCourseId)
+              if (nextCourseId && selectedClassId) {
+                const cls = classes.find((c) => String(c.id) === selectedClassId)
+                if (cls && String(cls.courseId) !== nextCourseId) {
+                  setSelectedClassId('')
+                }
+              }
+            }}
+            className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none max-w-[210px]"
+          >
+            <option value="">Tất cả khóa học</option>
+            {courses.map((c) => (
+              <option key={c.id} value={String(c.id)}>{c.name} ({c.code})</option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Lọc điểm danh theo lớp học"
+            value={selectedClassId}
+            onChange={(e) => setSelectedClassId(e.target.value)}
+            className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 outline-none max-w-[220px]"
+          >
+            <option value="">Tất cả lớp học</option>
+            {classes
+              .filter((cls) => !selectedCourseId || String(cls.courseId) === selectedCourseId)
+              .map((cls) => (
+                <option key={cls.id} value={String(cls.id)}>{cls.name} ({cls.code})</option>
+              ))}
+          </select>
+        </div>
       </div>
 
       {/* Sessions Table */}
@@ -196,14 +276,16 @@ export const AttendanceMonitoringPage: React.FC = () => {
                     Đang tải danh sách buổi học...
                   </td>
                 </tr>
-              ) : sessions.length === 0 ? (
+              ) : displayedSessions.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-500">
                     Không có buổi học nào theo bộ lọc này.
                   </td>
                 </tr>
               ) : (
-                sessions.map((s) => (
+                displayedSessions.map((s) => {
+                  const marked = isSessionMarked(s)
+                  return (
                   <tr key={s.sessionId} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
                     <td className="py-3 px-4 whitespace-nowrap">
                       <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -230,7 +312,7 @@ export const AttendanceMonitoringPage: React.FC = () => {
                       {s.topic || 'Buổi học theo lịch trình'}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      {s.isMarked ? (
+                      {marked ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Đã điểm danh
@@ -243,7 +325,7 @@ export const AttendanceMonitoringPage: React.FC = () => {
                       )}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap text-xs">
-                      {s.isMarked ? (
+                      {marked ? (
                         <div className="space-y-0.5">
                           <div className="text-emerald-600 dark:text-emerald-400 font-medium">
                             Có mặt: {s.presentCount} / {s.totalEnrolled}
@@ -259,7 +341,7 @@ export const AttendanceMonitoringPage: React.FC = () => {
                       )}
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      {s.isMarked && (
+                      {marked && (
                         <button
                           onClick={() => viewDetail(s.sessionId)}
                           className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#142B4A] dark:text-[#EAA86A] hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition"
@@ -270,7 +352,8 @@ export const AttendanceMonitoringPage: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))
+                  )
+                })
               )}
             </tbody>
           </table>

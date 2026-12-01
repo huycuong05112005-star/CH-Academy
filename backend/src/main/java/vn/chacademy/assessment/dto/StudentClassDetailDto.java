@@ -1,5 +1,6 @@
 package vn.chacademy.assessment.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -71,6 +72,7 @@ public class StudentClassDetailDto {
         private BigDecimal score;
         private BigDecimal maxScore;
         private BigDecimal percentage;
+        @JsonProperty("isPassed")
         private boolean isPassed;
         private String status; // "GRADED", "SUBMITTED", "NOT_ATTEMPTED"
         private String submittedAt;
@@ -88,6 +90,7 @@ public class StudentClassDetailDto {
         private String topic;
         private String studentAnswer;
         private String correctAnswer;
+        @JsonProperty("isCorrect")
         private boolean isCorrect;
         private BigDecimal pointsEarned;
         private BigDecimal maxPoints;
