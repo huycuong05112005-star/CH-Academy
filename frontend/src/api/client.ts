@@ -11,7 +11,7 @@ const TOKEN_KEY = 'ch_academy_token'
 
 export function getAuthToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY)
+    return sessionStorage.getItem(TOKEN_KEY)
   } catch {
     return null
   }
@@ -20,10 +20,12 @@ export function getAuthToken(): string | null {
 export function setAuthToken(token: string | null): void {
   try {
     if (token) {
-      localStorage.setItem(TOKEN_KEY, token)
+      sessionStorage.setItem(TOKEN_KEY, token)
     } else {
-      localStorage.removeItem(TOKEN_KEY)
+      sessionStorage.removeItem(TOKEN_KEY)
     }
+    // Dọn dẹp token cũ trong localStorage (nếu có từ phiên trước)
+    localStorage.removeItem(TOKEN_KEY)
   } catch {
     // Ignore storage errors in non-browser/restricted environments
   }
