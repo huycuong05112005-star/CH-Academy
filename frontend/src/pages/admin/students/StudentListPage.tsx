@@ -56,6 +56,7 @@ export const StudentListPage: React.FC = () => {
   const [keyword, setKeyword] = useState<string>(() => searchParams.get('keyword') || '')
   const [selectedTargetType, setSelectedTargetType] = useState<string>(() => (searchParams.get('targetType') || '').toUpperCase())
   const [selectedStatus, setSelectedStatus] = useState<string>(() => (searchParams.get('status') || '').toUpperCase())
+  const [selectedFilterClassId, setSelectedFilterClassId] = useState<string>(() => searchParams.get('classId') || '')
   const [page, setPage] = useState<number>(0)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [totalElements, setTotalElements] = useState<number>(0)
@@ -66,6 +67,7 @@ export const StudentListPage: React.FC = () => {
     const statusParam = searchParams.get('status')?.toUpperCase() || ''
     const kwParam = searchParams.get('keyword') || ''
     const ttParam = searchParams.get('targetType')?.toUpperCase() || ''
+    const classIdParam = searchParams.get('classId') || ''
 
     if (statusParam !== selectedStatus) {
       setSelectedStatus(statusParam)
@@ -75,6 +77,9 @@ export const StudentListPage: React.FC = () => {
     }
     if (ttParam !== selectedTargetType) {
       setSelectedTargetType(ttParam)
+    }
+    if (classIdParam !== selectedFilterClassId) {
+      setSelectedFilterClassId(classIdParam)
     }
   }, [searchParams])
 
@@ -220,6 +225,7 @@ export const StudentListPage: React.FC = () => {
         keyword: keyword.trim() || undefined,
         targetType: selectedTargetType || undefined,
         status: selectedStatus || undefined,
+        classId: selectedFilterClassId ? Number(selectedFilterClassId) : undefined,
         page,
         size: pageSize,
         sortBy: 'createdAt',
@@ -238,7 +244,7 @@ export const StudentListPage: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [keyword, selectedTargetType, selectedStatus, page])
+  }, [keyword, selectedTargetType, selectedStatus, selectedFilterClassId, page])
 
   useEffect(() => {
     loadStudents()
@@ -248,6 +254,7 @@ export const StudentListPage: React.FC = () => {
     setKeyword('')
     setSelectedTargetType('')
     setSelectedStatus('')
+    setSelectedFilterClassId('')
     setPage(0)
     setSearchParams({})
   }
@@ -538,7 +545,7 @@ export const StudentListPage: React.FC = () => {
     }
   }
 
-  const isFiltering = keyword.trim() !== '' || selectedTargetType !== '' || selectedStatus !== ''
+  const isFiltering = keyword.trim() !== '' || selectedTargetType !== '' || selectedStatus !== '' || selectedFilterClassId !== ''
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -649,6 +656,24 @@ export const StudentListPage: React.FC = () => {
           />
         </div>
 
+        {/* Class Filter */}
+        <select
+          aria-label="Lọc theo lớp học"
+          value={selectedFilterClassId}
+          onChange={(e) => {
+            setSelectedFilterClassId(e.target.value)
+            setPage(0)
+          }}
+          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A3A50] bg-white dark:bg-[#1C293D] text-sm text-[#142B4A] dark:text-[#E8EEF7] focus:outline-none focus:ring-2 focus:ring-[#142B4A] dark:focus:ring-[#38BDF8] max-w-[240px]"
+        >
+          <option value="">Tất cả lớp học</option>
+          {classList.map((cls) => (
+            <option key={cls.id} value={String(cls.id)}>
+              {cls.name} ({cls.code})
+            </option>
+          ))}
+        </select>
+
         {/* Target Type Filter */}
         <select
           value={selectedTargetType}
@@ -705,6 +730,12 @@ export const StudentListPage: React.FC = () => {
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 font-medium">
               Trạng thái: <strong>{selectedStatus === 'ACTIVE' ? 'Đang học' : selectedStatus}</strong>
               <button onClick={() => { setSelectedStatus(''); setPage(0); }} className="hover:text-sky-950 dark:hover:text-white cursor-pointer"><X size={12} /></button>
+            </span>
+          )}
+          {selectedFilterClassId && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 font-medium">
+              Lớp: <strong>{classList.find((c) => String(c.id) === selectedFilterClassId)?.name || `#${selectedFilterClassId}`}</strong>
+              <button onClick={() => { setSelectedFilterClassId(''); setPage(0); }} className="hover:text-sky-950 dark:hover:text-white cursor-pointer"><X size={12} /></button>
             </span>
           )}
           {selectedTargetType && (

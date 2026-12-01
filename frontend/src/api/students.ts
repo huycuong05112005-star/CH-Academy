@@ -22,6 +22,7 @@ export const studentsApi = {
     if (params.keyword) query.set('keyword', params.keyword)
     if (params.status && params.status !== 'ALL') query.set('status', params.status)
     if (params.targetType && params.targetType !== 'ALL') query.set('targetType', params.targetType)
+    if (params.classId) query.set('classId', String(params.classId))
     if (params.page !== undefined) query.set('page', String(params.page))
     if (params.size !== undefined) query.set('size', String(params.size))
     if (params.sortBy) query.set('sortBy', params.sortBy)

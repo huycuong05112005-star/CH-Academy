@@ -34,11 +34,13 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
            "OR LOWER(s.studentCode) LIKE LOWER(CONCAT('%', cast(:keyword as string), '%')) " +
            "OR (s.phone IS NOT NULL AND s.phone LIKE CONCAT('%', cast(:keyword as string), '%'))) " +
            "AND (cast(:status as string) IS NULL OR s.status = :status) " +
-           "AND (cast(:targetType as string) IS NULL OR s.targetType = :targetType)")
+           "AND (cast(:targetType as string) IS NULL OR s.targetType = :targetType) " +
+           "AND (:classId IS NULL OR EXISTS (SELECT 1 FROM Enrollment e WHERE e.student.id = s.id AND e.classEntity.id = :classId AND e.status != 'DROPPED'))")
     Page<Student> searchStudents(
             @Param("keyword") String keyword,
             @Param("status") String status,
             @Param("targetType") String targetType,
+            @Param("classId") Long classId,
             Pageable pageable);
 
     @Query("SELECT COUNT(s) FROM Student s WHERE s.status = 'ACTIVE'")

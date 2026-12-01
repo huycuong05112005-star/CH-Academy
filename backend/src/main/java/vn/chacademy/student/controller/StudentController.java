@@ -39,6 +39,7 @@ public class StudentController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String targetType,
+            @RequestParam(required = false) Long classId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -46,7 +47,7 @@ public class StudentController {
 
         Sort sort = direction.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<StudentDto> result = studentService.searchStudents(keyword, status, targetType, pageable);
+        Page<StudentDto> result = studentService.searchStudents(keyword, status, targetType, classId, pageable);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 

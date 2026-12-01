@@ -178,11 +178,18 @@ public class ExamService {
             if (attemptsCount > 0) {
                 exam.setVersion(exam.getVersion() + 1);
             }
+            exam.getExamQuestions().clear();
             examQuestionRepository.deleteByExamId(exam.getId());
+            examQuestionRepository.flush();
+
             List<ExamQuestion> eqList = new ArrayList<>();
+            java.util.Set<Long> seenQuestionIds = new java.util.HashSet<>();
             int sort = 1;
             for (var item : dto.getQuestions()) {
                 Question q = resolveOrCreateQuestion(item, exam.getCourse(), null);
+                if (q != null && q.getId() != null && !seenQuestionIds.add(q.getId())) {
+                    continue;
+                }
                 ExamQuestion eq = ExamQuestion.builder()
                         .exam(exam)
                         .question(q)
@@ -191,14 +198,18 @@ public class ExamService {
                         .build();
                 eqList.add(eq);
             }
-            examQuestionRepository.saveAll(eqList);
-            exam.setExamQuestions(eqList);
+            List<ExamQuestion> savedEqs = examQuestionRepository.saveAll(eqList);
+            exam.getExamQuestions().addAll(savedEqs);
         }
 
         if (dto.getAssignedClassIds() != null) {
+            exam.getAssignments().clear();
             examAssignmentRepository.deleteByExamId(exam.getId());
+            examAssignmentRepository.flush();
+
             List<ExamAssignment> assignments = new ArrayList<>();
-            for (Long cId : dto.getAssignedClassIds()) {
+            java.util.Set<Long> seenClassIds = new java.util.LinkedHashSet<>(dto.getAssignedClassIds());
+            for (Long cId : seenClassIds) {
                 classRepository.findById(cId).ifPresent(cls -> {
                     ExamAssignment ea = ExamAssignment.builder()
                             .exam(exam)
@@ -210,8 +221,8 @@ public class ExamService {
                     assignments.add(ea);
                 });
             }
-            examAssignmentRepository.saveAll(assignments);
-            exam.setAssignments(assignments);
+            List<ExamAssignment> savedAssignments = examAssignmentRepository.saveAll(assignments);
+            exam.getAssignments().addAll(savedAssignments);
         }
 
         Exam saved = examRepository.save(exam);

@@ -86,12 +86,12 @@ public class StudentService {
     }
 
     @Transactional(readOnly = true)
-    public Page<StudentDto> searchStudents(String keyword, String status, String targetType, Pageable pageable) {
+    public Page<StudentDto> searchStudents(String keyword, String status, String targetType, Long classId, Pageable pageable) {
         String cleanKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
         String cleanStatus = (status != null && !status.trim().isEmpty()) ? status.trim().toUpperCase() : null;
         String cleanTargetType = (targetType != null && !targetType.trim().isEmpty()) ? targetType.trim().toUpperCase() : null;
 
-        return studentRepository.searchStudents(cleanKeyword, cleanStatus, cleanTargetType, pageable)
+        return studentRepository.searchStudents(cleanKeyword, cleanStatus, cleanTargetType, classId, pageable)
                 .map(s -> {
                     StudentDto dto = StudentDto.fromEntity(s);
                     enrichStudentDto(dto, s.getId());

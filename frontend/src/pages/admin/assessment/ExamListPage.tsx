@@ -318,24 +318,24 @@ export const ExamListPage: React.FC = () => {
           <p className="text-xs text-slate-400 mt-1">Bấm nút "Tạo đề thi mới" để bắt đầu soạn đề.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
           {exams.map((exam) => (
             <div
               key={exam.id}
-              className="bg-white dark:bg-[#151F31] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+              className="bg-white dark:bg-[#151F31] p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#142B4A] dark:text-[#38BDF8]">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#142B4A] dark:text-[#38BDF8] truncate">
                       {exam.code}
                     </span>
-                    <span className="text-xs text-slate-400">v{exam.version}</span>
+                    <span className="text-xs text-slate-400 shrink-0">v{exam.version}</span>
                   </div>
-                  {getStatusBadge(exam.status)}
+                  <div className="shrink-0">{getStatusBadge(exam.status)}</div>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 min-h-[3rem]">
                   {exam.title}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-4">
