@@ -34,6 +34,7 @@ public class FileUploadController {
     }
 
     @GetMapping("/download/{filename:.+}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Resource> downloadFile(@PathVariable String filename, HttpServletRequest request) {
         Resource resource = fileStorageService.loadFileAsResource(filename);
 

@@ -52,6 +52,10 @@ public class Receivable {
     @Builder.Default
     private String status = "UNPAID"; // UNPAID, PARTIALLY_PAID, PAID, CANCELLED
 
+    @Version
+    @Builder.Default
+    private Long version = 0L;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

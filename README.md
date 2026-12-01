@@ -50,12 +50,11 @@
 
 ## 2. HỆ THỐNG TÀI LIỆU KỸ THUẬT CHUYÊN SÂU (MASTER DOCUMENTATION)
 
-Để đảm bảo tài liệu được tinh gọn, rõ ràng và dễ tra cứu, toàn bộ tài liệu kỹ thuật của dự án đã được chuẩn hóa thành 4 tài liệu chủ đạo:
+Để đảm bảo tài liệu được tinh gọn, rõ ràng và dễ tra cứu, toàn bộ tài liệu kỹ thuật của dự án đã được chuẩn hóa thành các tài liệu chủ đạo:
 
-1. 🎙️ [DOCS_VOICE_AI_MASTER.md](file:///e:/CA_NHAN/CH_Academy/DOCS_VOICE_AI_MASTER.md): Toàn bộ kiến trúc Real-time Voice AI, nhận diện STT tiếng Việt, phát TTS phân đoạn câu, bộ đệm an toàn dual fallback và tối ưu độ trễ đàm thoại 2 chiều.
-2. 🤖 [DOCS_AI_PLATFORM_MASTER.md](file:///e:/CA_NHAN/CH_Academy/DOCS_AI_PLATFORM_MASTER.md): Trung tâm AI Studio, quản lý Agent, Kho tri thức (KB) vs Tài liệu Chunking, Inspector Modal, tích hợp Zalo OA Webhook HMAC-SHA256 và Lead Capture.
-3. 💬 [DOCS_CLASS_CHAT_MASTER.md](file:///e:/CA_NHAN/CH_Academy/DOCS_CLASS_CHAT_MASTER.md): Kiến trúc Chat nhóm lớp học, cơ chế phân quyền tham gia theo Enrollment, bộ chuyển lớp (Class Switcher) và đồng bộ tự động theo khóa học.
-4. 🛡️ [DOCS_SYSTEM_AUDIT_MASTER.md](file:///e:/CA_NHAN/CH_Academy/DOCS_SYSTEM_AUDIT_MASTER.md): Kiểm toán bảo mật hệ thống, RBAC 8 vai trò, hệ thống quản trị năm học động (Flyway V28), chống xung đột session đa tab và ma trận kiểm thử E2E.
+1. 🤖 [DOCS_AI_PLATFORM_MASTER.md](./DOCS_AI_PLATFORM_MASTER.md): Trung tâm AI Studio, quản lý Agent, Kho tri thức (KB) vs Tài liệu Chunking, Inspector Modal, tích hợp Zalo OA Webhook HMAC-SHA256, Lead Capture và Real-time Voice AI (STT/TTS tiếng Việt).
+2. 💬 [DOCS_CLASS_CHAT_MASTER.md](./DOCS_CLASS_CHAT_MASTER.md): Kiến trúc Chat nhóm lớp học, cơ chế phân quyền tham gia theo Enrollment, bộ chuyển lớp (Class Switcher) và đồng bộ tự động theo khóa học.
+3. 🛡️ [DOCS_SYSTEM_AUDIT_MASTER.md](./DOCS_SYSTEM_AUDIT_MASTER.md): Kiểm toán bảo mật hệ thống, RBAC 8 vai trò, hệ thống quản trị năm học động (Flyway V28+), chống xung đột session đa tab và ma trận kiểm thử E2E.
 
 ---
 
@@ -68,9 +67,9 @@
 | **Backend** | Java 21 LTS, Spring Boot, Spring Security 6, Spring Data JPA | 3.5.0 |
 | **Bảo mật** | JJWT (JSON Web Token 0.12.6), BCrypt Password Hashing, Anti-IDOR | Chuẩn hóa |
 | **Cơ sở dữ liệu** | PostgreSQL 16 trong Docker container `ch_academy_postgres` | 16-alpine |
-| **Migration DB** | Flyway Migrations V1 đến V11 (Chuẩn hóa ký tự UTF-8) | 10.x |
-| **Kiểm thử Backend** | JUnit 5, Spring Boot Test, MockMvc, H2 Test Profile | **34 / 34 PASSED** |
-| **Kiểm thử Frontend** | Vitest, React Testing Library, jsdom | **32 / 32 PASSED** |
+| **Migration DB** | Flyway Migrations V1 đến V33+ (Chuẩn hóa ký tự UTF-8) | 10.x |
+| **Kiểm thử Backend** | JUnit 5, Spring Boot Test, MockMvc, H2 Test Profile | **Unit + Integration Suites** |
+| **Kiểm thử Frontend** | Vitest, React Testing Library, jsdom | **60 / 60 PASSED (15 files)** |
 | **Production Build** | `tsc -b && vite build` | **0 errors, Exit 0** |
 
 ---
@@ -101,19 +100,23 @@ CH-Academy/
 ├── backend/                      # Phân hệ API Spring Boot 3.5.0
 │   ├── src/main/java/vn/chacademy/
 │   │   ├── academic/             # Module Lớp học, Lịch học, Giáo viên, Tài liệu, Phân công
+│   │   ├── assessment/           # Module Ngân hàng câu hỏi, Đề thi, Phê duyệt & Chấm điểm
 │   │   ├── attendance/           # Module Điểm danh và Giám sát Chuyên cần
-│   │   ├── common/               # ApiResponse, Exception Handler, Audit Log, EmailService
+│   │   ├── chat/                 # Module Chat nhóm lớp học, AI Studio, RAG & Zalo OA Webhook
+│   │   ├── common/               # ApiResponse, Exception Handler, Audit Log, Outbox, File Validation
 │   │   ├── course/               # Module Khóa học và Danh mục
 │   │   ├── dashboard/            # Module Dashboard thống kê số liệu thực tế
-│   │   ├── finance/              # Module Học phí, Khoản phải thu, Thanh toán, FIFO
+│   │   ├── finance/              # Module Học phí, Khoản phải thu, Thanh toán, FIFO, Idempotency
 │   │   ├── identity/             # Module Người dùng, Tài khoản và Xác thực
 │   │   ├── lead/                 # Module Tuyển sinh và Khách hàng tiềm năng (CRM)
 │   │   ├── notification/         # Module Thông cáo nội bộ theo phạm vi
 │   │   ├── security/             # Spring Security filter chain, JWT provider, UserDetails
 │   │   └── student/              # Module Học viên, Người giám hộ và Cổng học viên
 │   ├── src/main/resources/
-│   │   ├── application.properties# Cấu hình cổng 8088, DB UTF-8, JWT secret, múi giờ
-│   │   └── db/migration/         # Flyway Migrations tuần tự từ V1 đến V11
+│   │   ├── application.properties      # Cấu hình chung (an toàn, không hardcode secret prod)
+│   │   ├── application-dev.properties  # Cấu hình môi trường phát triển
+│   │   ├── application-prod.properties # Cấu hình môi trường production (fail-closed)
+│   │   └── db/migration/               # Flyway Migrations tuần tự từ V1 đến V33+
 │   ├── src/test/                 # 10 test classes tự động JUnit 5 (34 bài test)
 │   └── pom.xml
 │

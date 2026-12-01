@@ -15,4 +15,5 @@ public class FileMetadataDto {
     private String fileUrl;
     private String fileSize;
     private String contentType;
+    private String sha256;
 }

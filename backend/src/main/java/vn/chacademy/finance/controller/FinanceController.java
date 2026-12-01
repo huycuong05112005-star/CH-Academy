@@ -26,6 +26,8 @@ public class FinanceController {
     private final FinanceService financeService;
     private final UserRepository userRepository;
     private final vn.chacademy.common.audit.service.AuditService auditService;
+    private final vn.chacademy.common.idempotency.service.IdempotencyService idempotencyService;
+    private final vn.chacademy.common.outbox.service.OutboxService outboxService;
 
     @GetMapping("/overview")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CENTER_ADMIN', 'ACCOUNTANT')")
@@ -95,16 +97,23 @@ public class FinanceController {
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CENTER_ADMIN', 'ACCOUNTANT')")
     public ResponseEntity<ApiResponse<PaymentDto>> recordPayment(
             @Valid @RequestBody RecordPaymentRequest request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @AuthenticationPrincipal UserDetails userDetails,
             jakarta.servlet.http.HttpServletRequest httpRequest
     ) {
-        Long staffId = null;
-        if (userDetails != null) {
-            staffId = userRepository.findByUsername(userDetails.getUsername())
-                    .map(User::getId)
-                    .orElse(null);
-        }
-        PaymentDto payment = financeService.recordPayment(request, staffId);
+        final Long staffId = userDetails != null
+                ? userRepository.findByUsername(userDetails.getUsername()).map(User::getId).orElse(null)
+                : null;
+        PaymentDto payment = idempotencyService.execute(
+                "FINANCE_PAYMENT",
+                idempotencyKey,
+                PaymentDto.class,
+                () -> {
+                    PaymentDto recorded = financeService.recordPayment(request, staffId);
+                    outboxService.enqueue("PAYMENT", recorded.getId().toString(), "PAYMENT_RECORDED", recorded);
+                    return recorded;
+                }
+        );
         String username = userDetails != null ? userDetails.getUsername() : "ACCOUNTANT";
         String ip = httpRequest != null ? httpRequest.getRemoteAddr() : "127.0.0.1";
         auditService.recordAction(username, "ACCOUNTANT", "PAYMENT_RECORD", "PAYMENT", payment.getId().toString(),
@@ -116,16 +125,23 @@ public class FinanceController {
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CENTER_ADMIN', 'ACCOUNTANT')")
     public ResponseEntity<ApiResponse<RefundDto>> processRefund(
             @Valid @RequestBody ProcessRefundRequest request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @AuthenticationPrincipal UserDetails userDetails,
             jakarta.servlet.http.HttpServletRequest httpRequest
     ) {
-        Long staffId = null;
-        if (userDetails != null) {
-            staffId = userRepository.findByUsername(userDetails.getUsername())
-                    .map(User::getId)
-                    .orElse(null);
-        }
-        RefundDto refund = financeService.processRefund(request, staffId);
+        final Long staffId = userDetails != null
+                ? userRepository.findByUsername(userDetails.getUsername()).map(User::getId).orElse(null)
+                : null;
+        RefundDto refund = idempotencyService.execute(
+                "FINANCE_REFUND",
+                idempotencyKey,
+                RefundDto.class,
+                () -> {
+                    RefundDto processed = financeService.processRefund(request, staffId);
+                    outboxService.enqueue("REFUND", processed.getId().toString(), "REFUND_PROCESSED", processed);
+                    return processed;
+                }
+        );
         String username = userDetails != null ? userDetails.getUsername() : "ACCOUNTANT";
         String ip = httpRequest != null ? httpRequest.getRemoteAddr() : "127.0.0.1";
         auditService.recordAction(username, "ACCOUNTANT", "REFUND_PROCESS", "REFUND", refund.getId().toString(),

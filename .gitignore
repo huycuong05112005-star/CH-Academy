@@ -37,7 +37,7 @@ backend/.mvn/wrapper/maven-wrapper.jar
 hs_err_pid*
 replay_pid*
 
-# ----- Node / Frontend -----
+# ----- Node / Frontend / Desktop -----
 node_modules/
 frontend/node_modules/
 frontend/dist/
@@ -46,6 +46,9 @@ frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
 frontend/blob-report/
+desktop/node_modules/
+desktop/dist/
+desktop/out/
 *.tsbuildinfo
 
 # ----- Logs -----

@@ -17,8 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 
@@ -84,6 +87,7 @@ public class FileStorageService {
             }
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
 
+            String sha256 = computeSha256(targetLocation);
             String formattedSize = formatFileSize(file.getSize());
             String downloadUrl = "/api/v1/files/download/" + storedFilename;
 
@@ -93,6 +97,7 @@ public class FileStorageService {
                     .fileUrl(downloadUrl)
                     .fileSize(formattedSize)
                     .contentType(file.getContentType())
+                    .sha256(sha256)
                     .build();
         } catch (IOException ex) {
             log.error("Lỗi khi lưu file: {}", storedFilename, ex);
@@ -118,6 +123,17 @@ public class FileStorageService {
             }
         } catch (MalformedURLException ex) {
             throw new ResourceNotFoundException("Không tìm thấy file: " + filename);
+        }
+    }
+
+    private String computeSha256(Path filePath) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(Files.readAllBytes(filePath));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException | IOException ex) {
+            log.warn("Không thể tính SHA-256 cho file {}: {}", filePath.getFileName(), ex.getMessage());
+            return null;
         }
     }
 

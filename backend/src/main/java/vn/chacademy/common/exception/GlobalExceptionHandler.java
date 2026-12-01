@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -47,6 +48,16 @@ public class GlobalExceptionHandler {
         log.warn("Đăng nhập thất bại: thông tin xác thực không chính xác");
         ApiResponse<Void> response = ApiResponse.error("Tên đăng nhập hoặc mật khẩu không chính xác", "BAD_CREDENTIALS");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOptimisticLocking(ObjectOptimisticLockingFailureException ex) {
+        log.warn("Xung đột cập nhật đồng thời (Optimistic Locking): {}", ex.getMessage());
+        ApiResponse<Void> response = ApiResponse.error(
+                "Dữ liệu vừa được cập nhật bởi phiên khác. Vui lòng tải lại và thử lại.",
+                "CONCURRENT_MODIFICATION"
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
