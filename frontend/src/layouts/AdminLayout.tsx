@@ -344,7 +344,7 @@ export const AdminLayout: React.FC = () => {
 
         {/* Main Content Area */}
         <main
-          className={`flex-1 min-w-0 box-border animate-fade-in ${
+          className={`flex-1 min-w-0 box-border ${
             effectiveUsageMode === 'desktop'
               ? (desktopDensity === 'compact' ? 'p-2 sm:p-3 max-w-none w-full' : 'p-3 sm:p-4 max-w-none w-full')
               : 'p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto'

@@ -86,5 +86,11 @@ export const teacherApi = {
     apiFetch<ApiResponse<TeacherAdminItem>>('/teachers', {
       method: 'POST',
       body: JSON.stringify(payload)
+    }),
+
+  provisionAccount: (id: number, password?: string) =>
+    apiFetch<ApiResponse<import('../types/student').AccountProvisionResponse>>(`/teachers/${id}/provision-account`, {
+      method: 'POST',
+      body: JSON.stringify(password ? { password } : {})
     })
 }

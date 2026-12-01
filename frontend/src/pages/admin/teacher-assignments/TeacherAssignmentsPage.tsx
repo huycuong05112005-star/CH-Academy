@@ -47,6 +47,13 @@ export const TeacherAssignmentsPage: React.FC = () => {
   const [showPasswordMap, setShowPasswordMap] = useState<Record<number, boolean>>({})
   const [copiedMap, setCopiedMap] = useState<Record<number, boolean>>({})
 
+  // Provision / Reset Teacher Account Modal
+  const [provisionTeacher, setProvisionTeacher] = useState<TeacherAdminItem | null>(null)
+  const [provisionPassword, setProvisionPassword] = useState('')
+  const [provisionSubmitting, setProvisionSubmitting] = useState(false)
+  const [provisionResult, setProvisionResult] = useState<import('../../../types/student').AccountProvisionResponse | null>(null)
+  const [provisionError, setProvisionError] = useState<string | null>(null)
+
   // Form states - Create Teacher
   const [teacherForm, setTeacherForm] = useState<CreateTeacherPayload>({
     teacherCode: '',
@@ -108,6 +115,34 @@ export const TeacherAssignmentsPage: React.FC = () => {
     setTimeout(() => {
       setCopiedMap(prev => ({ ...prev, [teacher.id]: false }))
     }, 2000)
+  }
+
+  const openProvisionModal = (teacher: TeacherAdminItem) => {
+    setProvisionTeacher(teacher)
+    setProvisionPassword('')
+    setProvisionResult(null)
+    setProvisionError(null)
+  }
+
+  const handleProvisionSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!provisionTeacher) return
+    setProvisionSubmitting(true)
+    setProvisionError(null)
+    try {
+      const res = await teacherApi.provisionAccount(provisionTeacher.id, provisionPassword.trim() || undefined)
+      if (res.success && res.data) {
+        setProvisionResult(res.data)
+        setGlobalSuccess(res.data.message || 'Đã cập nhật tài khoản giảng viên')
+        await fetchData()
+      } else {
+        setProvisionError(res.message || 'Không thể cấp lại tài khoản giảng viên')
+      }
+    } catch (err: unknown) {
+      setProvisionError(err instanceof Error ? err.message : 'Lỗi khi cấp lại tài khoản')
+    } finally {
+      setProvisionSubmitting(false)
+    }
   }
 
   // Create Teacher
@@ -530,18 +565,28 @@ export const TeacherAssignmentsPage: React.FC = () => {
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              onClick={() => handleCopyAccount(t)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                                isCopied
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                  : 'bg-white dark:bg-[#0E1726] border-slate-200 dark:border-[#2A3A50] text-slate-700 dark:text-slate-300 hover:bg-slate-50'
-                              }`}
-                            >
-                              {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                              <span>{isCopied ? 'Đã sao chép' : 'Copy Acc'}</span>
-                            </button>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                onClick={() => openProvisionModal(t)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-200 dark:border-sky-800/60 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 transition"
+                                title="Cấp tài khoản hoặc đặt lại mật khẩu giảng viên"
+                              >
+                                <Key className="w-3 h-3" />
+                                <span>{t.username ? 'Đổi MK' : 'Cấp TK'}</span>
+                              </button>
+                              <button
+                                onClick={() => handleCopyAccount(t)}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                                  isCopied
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                    : 'bg-white dark:bg-[#0E1726] border-slate-200 dark:border-[#2A3A50] text-slate-700 dark:text-slate-300 hover:bg-slate-50'
+                                }`}
+                              >
+                                {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                <span>{isCopied ? 'Đã sao chép' : 'Copy Acc'}</span>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       )
@@ -925,6 +970,112 @@ export const TeacherAssignmentsPage: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Cấp / Đặt lại Tài khoản & Mật khẩu Giảng viên */}
+      {provisionTeacher && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-[#151F31] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#2A3A50] overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-[#2A3A50] flex items-center justify-between bg-slate-50 dark:bg-[#1C293D]">
+              <div className="flex items-center gap-2.5">
+                <Key className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {provisionTeacher.username ? 'Đặt lại Mật khẩu Giảng viên' : 'Cấp Tài khoản Giảng viên'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProvisionTeacher(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-sm font-semibold"
+              >
+                Đóng
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-sm">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0E1726] border border-slate-200 dark:border-[#2A3A50]">
+                <div className="font-semibold text-slate-900 dark:text-white">{provisionTeacher.fullName}</div>
+                <div className="text-xs text-slate-500 mt-0.5">
+                  Mã GV: <span className="font-mono font-semibold">{provisionTeacher.teacherCode}</span>
+                  {provisionTeacher.email ? ` • ${provisionTeacher.email}` : ' • Chưa có email'}
+                </div>
+              </div>
+
+              {provisionError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs">
+                  {provisionError}
+                </div>
+              )}
+
+              {provisionResult ? (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2">
+                    <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                      {provisionResult.message}
+                    </div>
+                    <div className="text-xs font-mono space-y-1 text-slate-700 dark:text-slate-200">
+                      <div>Tài khoản: <strong className="text-sky-700 dark:text-sky-400">{provisionResult.username}</strong></div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span>Mật khẩu mới: <strong className="text-emerald-700 dark:text-emerald-300">{provisionResult.plainPassword}</strong></span>
+                        <button
+                          type="button"
+                          onClick={() => navigator.clipboard.writeText(`Tài khoản: ${provisionResult.username}\nMật khẩu: ${provisionResult.plainPassword}`)}
+                          className="px-2 py-1 rounded bg-white dark:bg-[#151F31] border border-slate-200 dark:border-[#2A3A50] text-[11px] font-semibold hover:bg-slate-50"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                      <div className="text-[11px] text-slate-500 pt-1">
+                        {provisionResult.emailSent ? 'Đã gửi thông tin đăng nhập qua Email.' : 'Chưa gửi email (kiểm tra email giảng viên hoặc cấu hình SMTP).'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setProvisionTeacher(null)}
+                      className="px-4 py-2 rounded-xl bg-[#142B4A] dark:bg-[#38BDF8] text-white dark:text-[#0B1220] text-xs font-bold"
+                    >
+                      Hoàn tất
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleProvisionSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Mật khẩu mới (để trống để tự sinh ngẫu nhiên)
+                    </label>
+                    <input
+                      type="text"
+                      value={provisionPassword}
+                      onChange={(e) => setProvisionPassword(e.target.value)}
+                      placeholder="VD: Gv@2026 hoặc để trống"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2A3A50] bg-slate-50 dark:bg-[#0E1726] text-slate-900 dark:text-white text-sm"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-[#2A3A50]">
+                    <button
+                      type="button"
+                      onClick={() => setProvisionTeacher(null)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#2A3A50] text-slate-600 dark:text-slate-300 text-xs font-semibold"
+                    >
+                      Hủy
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={provisionSubmitting}
+                      className="px-4 py-2 rounded-xl bg-[#142B4A] dark:bg-[#38BDF8] text-white dark:text-[#0B1220] text-xs font-bold disabled:opacity-50"
+                    >
+                      {provisionSubmitting ? 'Đang xử lý...' : 'Xác nhận cấp / đặt lại'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

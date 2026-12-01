@@ -40,4 +40,15 @@ public class TeacherController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Tạo thông tin giáo viên và tài khoản thành công", created));
     }
+
+    @PostMapping("/{id}/provision-account")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'CENTER_ADMIN', 'ACADEMIC_STAFF', 'ADMIN')")
+    public ResponseEntity<ApiResponse<vn.chacademy.student.dto.AccountProvisionResponse>> provisionAccount(
+            @PathVariable Long id,
+            @RequestBody(required = false) java.util.Map<String, String> body
+    ) {
+        String customPassword = body != null ? body.get("password") : null;
+        vn.chacademy.student.dto.AccountProvisionResponse res = academicService.provisionTeacherAccount(id, customPassword);
+        return ResponseEntity.ok(ApiResponse.success(res.getMessage(), res));
+    }
 }

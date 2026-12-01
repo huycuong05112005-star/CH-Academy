@@ -36,6 +36,7 @@ public class AcademicService {
     private final vn.chacademy.identity.repository.UserRepository userRepository;
     private final vn.chacademy.identity.repository.RoleRepository roleRepository;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final vn.chacademy.common.service.EmailService emailService;
     private final ClassChatService classChatService;
 
     private static final Set<String> VALID_CLASS_STATUSES = Set.of("PLANNING", "OPEN_FOR_ENROLLMENT", "IN_PROGRESS", "COMPLETED", "CANCELLED");
@@ -110,6 +111,73 @@ public class AcademicService {
 
         Teacher saved = teacherRepository.save(teacher);
         return TeacherDto.fromEntity(saved);
+    }
+
+    @Transactional
+    public vn.chacademy.student.dto.AccountProvisionResponse provisionTeacherAccount(Long teacherId, String customPassword) {
+        Teacher teacher = teacherRepository.findById(teacherId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giảng viên với ID: " + teacherId));
+
+        vn.chacademy.identity.entity.User user = teacher.getUser();
+        String plainPassword;
+        boolean isNew = false;
+        boolean emailSent = false;
+
+        if (user == null) {
+            isNew = true;
+            String username = "gv." + teacher.getTeacherCode().trim().toLowerCase().replace(" ", "");
+            if (userRepository.existsByUsername(username)) {
+                username = teacher.getEmail() != null && !teacher.getEmail().isBlank()
+                        ? teacher.getEmail().trim().toLowerCase()
+                        : username + "_" + (System.currentTimeMillis() % 1000);
+            }
+
+            plainPassword = (customPassword != null && !customPassword.isBlank())
+                    ? customPassword.trim()
+                    : "Gv@" + (1000 + (int) (Math.random() * 9000));
+
+            vn.chacademy.identity.entity.Role teacherRole = roleRepository.findById("TEACHER")
+                    .orElseGet(() -> roleRepository.save(new vn.chacademy.identity.entity.Role("TEACHER", "Giảng viên", "Tài khoản giảng viên")));
+
+            user = new vn.chacademy.identity.entity.User();
+            user.setUsername(username);
+            user.setFullName(teacher.getFullName());
+            user.setEmail(teacher.getEmail());
+            user.setPhone(teacher.getPhone());
+            user.setPasswordHash(passwordEncoder.encode(plainPassword));
+            user.setStatus("ACTIVE");
+            user.setMustChangePassword(true);
+            user.setRoles(Set.of(teacherRole));
+
+            user = userRepository.save(user);
+            teacher.setUser(user);
+            teacherRepository.save(teacher);
+        } else {
+            plainPassword = (customPassword != null && !customPassword.isBlank())
+                    ? customPassword.trim()
+                    : "Gv@" + (1000 + (int) (Math.random() * 9000));
+            user.setPasswordHash(passwordEncoder.encode(plainPassword));
+            user.setMustChangePassword(true);
+            userRepository.save(user);
+        }
+
+        if (teacher.getEmail() != null && !teacher.getEmail().isBlank()) {
+            emailSent = emailService.sendAccountCredentialsEmail(
+                    teacher.getEmail(),
+                    teacher.getFullName(),
+                    user.getUsername(),
+                    plainPassword
+            );
+        }
+
+        return vn.chacademy.student.dto.AccountProvisionResponse.builder()
+                .userId(user.getId())
+                .username(user.getUsername())
+                .plainPassword(plainPassword)
+                .isNewAccount(isNew)
+                .emailSent(emailSent)
+                .message(isNew ? "Đã tạo tài khoản giảng viên mới" : "Đã đặt lại mật khẩu tài khoản giảng viên")
+                .build();
     }
 
     // ==========================================
