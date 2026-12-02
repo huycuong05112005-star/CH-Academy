@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class AccountProvisionResponse {
     private String username;
     private String plainPassword;
+    private Boolean isNewAccount;
     private Boolean emailSent;
     private String message;
     private Long userId;
